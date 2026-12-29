@@ -3,95 +3,268 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Las Vegas Online</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse,#17613f,#062c20);color:#fff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
-.panel{width:min(440px,100%);background:#102e24;border:2px solid #c9a44c;border-radius:22px;padding:26px;box-shadow:0 15px 50px #0008;text-align:center}
-h1{font-family:Georgia,serif;color:#f1d27b;font-size:38px;margin:5px 0}
-.sub{color:#c6d6cb;margin-bottom:25px}
-input{width:100%;padding:14px;margin:7px 0;border-radius:9px;border:1px solid #b89a50;background:#f7f1df;color:#17251c;font-size:17px}
-button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:9px;background:linear-gradient(#e9c96f,#b68b35);color:#201b0d;font-size:16px;font-weight:bold}
-button:disabled{opacity:.5}
-#status{min-height:28px;color:#ffd98a;margin-top:15px}
-#lobby{display:none}
-.player{padding:10px;margin:7px 0;background:#1b4935;border-radius:8px;display:flex;justify-content:space-between}
-.small{font-size:12px;color:#b9cbbf;margin-top:22px}
+body{margin:0;background:#06291e;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{border:0;border-radius:9px;padding:12px 16px;font-weight:bold;background:#d6b45e;color:#17251c;cursor:pointer}
+button:disabled{opacity:.35}
+input{padding:12px;border-radius:8px;border:1px solid #c5a34d;background:#f8f2df;color:#17251c;width:100%;margin:5px 0}
+header{text-align:center;padding:12px;color:#e8ce7e;font-family:Georgia,serif;font-size:30px;font-weight:bold}
+.panel{max-width:950px;margin:12px auto;padding:18px;background:#103b2c;border:2px solid #c5a34d;border-radius:18px}
+#entry{max-width:420px;margin:7vh auto;text-align:center}
+#game{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.player{background:#1d503b;padding:10px;border-radius:9px;text-align:center;border:1px solid #47745b}
+.player.active{border:2px solid #f1d47b}
+.player.folded{opacity:.4}
+.small{font-size:13px;color:#c5d7cb}
+.code{font-size:30px;color:#f1d47b;font-weight:bold;letter-spacing:3px}
+.pot{font-size:24px;color:#f1d47b;text-align:center;padding:12px}
+.cards{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;min-height:100px;margin:12px 0}
+.card{background:#fff8e8;color:#18251e;border:2px solid #d5b66c;border-radius:9px;width:65px;height:94px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:19px;font-weight:bold;box-shadow:0 3px 7px #0005}
+.card.back{background:linear-gradient(135deg,#174a36,#09271e);color:#e8c86d}
+.section{text-align:center;margin:15px 0;padding:12px;background:#0b3023;border-radius:12px}
+.section h3{margin:4px;color:#e8ce7e}
+#status{color:#f4d98a;text-align:center;min-height:28px;padding:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.actions button{min-width:90px}
+#privateCards .card{width:75px;height:108px}
+#amount{max-width:110px}
+@media(max-width:600px){
+ header{font-size:25px;padding:8px}
+ .panel{margin:8px;padding:12px}
+ .card{width:53px;height:78px;font-size:16px}
+ #privateCards .card{width:62px;height:90px}
+ button{padding:11px 12px;font-size:14px}
+}
 </style>
 </head>
 <body>
-<main class="panel">
-<h1>LAS VEGAS</h1>
-<div class="sub">Carte napoletane · Tavolo privato</div>
+<header>LAS VEGAS</header>
 
-<section id="entry">
+<section id="entry" class="panel">
+<h2>Carte napoletane · Tavolo privato</h2>
 <input id="name" maxlength="18" placeholder="Il tuo nickname">
 <button id="create">CREA UN TAVOLO</button>
-<div style="margin:15px;color:#c9b77f">— oppure entra in una partita —</div>
+<p>— oppure entra in una partita —</p>
 <input id="code" maxlength="6" placeholder="CODICE STANZA">
 <button id="join">ENTRA NEL TAVOLO</button>
+<div id="entryStatus"></div>
 </section>
 
-<section id="lobby">
-<h2>Il tuo tavolo</h2>
-<p>Codice da condividere:</p>
-<h1 id="roomCode"></h1>
+<main id="game" class="panel">
+<div class="row">
+<div>Codice: <b class="code" id="roomCode"></b></div>
 <button id="copy">COPIA CODICE</button>
-<div id="players"></div>
-<p class="small">La lobby è pronta. Il motore di gioco sarà collegato nella prossima fase.</p>
+</div>
+
+<section class="section">
+<h3>GIOCATORI</h3>
+<div id="players" class="players"></div>
+</section>
+
+<div class="pot">PIATTINO: <span id="pot">0</span> punti</div>
+
+<section class="section">
+<h3>CARTE CENTRALI</h3>
+<div id="center" class="cards"></div>
+<div id="revealArea"></div>
+</section>
+
+<section class="section">
+<h3>LE TUE CARTE</h3>
+<div id="privateCards" class="cards"></div>
+<div id="handInfo" class="small"></div>
+</section>
+
+<section class="section">
+<h3>AZIONI</h3>
+<div id="turnInfo" class="small"></div>
+<div class="row" style="margin:10px">
+<input id="amount" type="number" min="5" step="5" value="10" aria-label="Importo puntata">
+</div>
+<div class="actions">
+<button id="check">CHECK</button>
+<button id="bet">PUNTA</button>
+<button id="call">CHIAMA</button>
+<button id="raise">RILANCIA</button>
+<button id="fold">FOLD</button>
+</div>
+<div class="actions" style="margin-top:10px">
+<button id="vegas">LAS VEGAS!</button>
+<button id="bluff">BLUFF</button>
+</div>
+<div id="newHandArea" style="margin-top:12px"></div>
 </section>
 
 <div id="status"></div>
-<div class="small">Beta privata · Solo fiches virtuali</div>
 </main>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket=io();
 const $=id=>document.getElementById(id);
-let currentRoom=null;
+let room=null;
+let privateHand=[];
+let privateCanAct=false;
+let privateFolded=false;
 
-function status(message){$('status').textContent=message}
-function showRoom(room){
- currentRoom=room;
+function msg(s){$('status').textContent=s}
+function entryMsg(s){$('entryStatus').textContent=s}
+
+function cardHTML(c){
+ if(!c)return '<div class="card back">?</div>';
+ return '<div class="card"><span>'+c.rank+'</span><span style="font-size:11px">'+c.suit+'</span></div>';
+}
+
+function showRoom(r){
+ room=r;
  $('entry').style.display='none';
- $('lobby').style.display='block';
- $('roomCode').textContent=room.code;
- renderPlayers(room.players);
- status('Connessione al tavolo riuscita.');
+ $('game').style.display='block';
+ $('roomCode').textContent=r.code;
+ render();
 }
-function renderPlayers(players){
- $('players').innerHTML='<h3>Giocatori ('+players.length+'/8)</h3>'+
- players.map(p=>'<div class="player"><span>'+escapeHtml(p.name)+'</span><b>'+p.stack+' punti</b></div>').join('');
+
+function render(){
+ if(!room)return;
+ const g=room.game;
+ $('pot').textContent=g?g.pot:0;
+
+ $('players').innerHTML=room.players.map(p=>{
+  const active=g&&g.turnId===p.id;
+  const folded=g&&p.folded;
+  return '<div class="player '+(active?'active ':'')+(folded?'folded':'')+'">'+
+   '<b>'+escapeHTML(p.name)+'</b>'+
+   '<div>'+p.stack+' punti</div>'+
+   '<div class="small">'+(p.connected?'Connesso':'Disconnesso')+
+   (folded?' · Fold':'')+'</div></div>';
+ }).join('');
+
+ $('center').innerHTML='';
+ if(g){
+  g.center.forEach((c,i)=>{
+   $('center').innerHTML+=cardHTML(c);
+  });
+ }else{
+  for(let i=0;i<4;i++)$('center').innerHTML+=cardHTML(null);
+ }
+
+ $('privateCards').innerHTML=privateHand.length?
+  privateHand.map(cardHTML).join(''):
+  '<span class="small">Le tue carte appariranno qui quando inizierà la mano.</span>';
+
+ $('handInfo').textContent=g?
+  'Carte rimaste: '+privateHand.length:'In attesa della partita.';
+
+ $('turnInfo').textContent=g?
+  (g.phase==='betting'?
+   (privateCanAct?'È il tuo turno.':'Turno di un altro giocatore.')+
+   ' Puntata attuale: '+g.currentBet:
+   g.message):'Il tavolo è in attesa dell’avvio.';
+
+ $('revealArea').innerHTML='';
+ if(g&&g.phase==='reveal'&&socket.id===room.hostId){
+  $('revealArea').innerHTML='<button id="reveal">SCOPRI LA PROSSIMA CARTA</button>';
+  $('reveal').onclick=()=>emit('game:reveal',{});
+ }
+
+ const can=!!(g&&g.phase==='betting'&&privateCanAct&&!privateFolded);
+ ['check','bet','call','raise','fold','vegas','bluff'].forEach(id=>{
+  $(id).disabled=!can;
+ });
+
+ const empty=privateHand.length===0;
+ $('vegas').disabled=!can||!empty;
+ $('bluff').disabled=!can||!empty;
+
+ $('newHandArea').innerHTML='';
+ if(g&&g.phase==='finished'&&socket.id===room.hostId){
+  $('newHandArea').innerHTML='<button id="newHand">NUOVA MANO</button>';
+  $('newHand').onclick=()=>emit('game:new-hand',{});
+ }
+
+ if(!g&&socket.id===room.hostId){
+  $('newHandArea').innerHTML='<button id="start">AVVIA PARTITA</button>';
+  $('start').onclick=()=>emit('room:start',{});
+ }
 }
-function escapeHtml(s){
- return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
 }
-function send(event,data){
- status('Connessione in corso...');
+
+function emit(event,data){
  socket.emit(event,data,result=>{
-  if(!result||!result.ok){status(result?.error||'Errore di connessione.');return}
-  showRoom(result.room);
+  if(!result||!result.ok){
+   msg(result?.error||'Operazione non riuscita.');
+  }else{
+   msg('Operazione eseguita.');
+  }
  });
 }
+
+function action(name){
+ const amount=Number($('amount').value||0);
+ emit('game:action',{action:name,amount});
+}
+
 $('create').onclick=()=>{
- if(!socket.connected)return status('Connessione al server non disponibile.');
- send('room:create',{name:$('name').value});
+ if(!socket.connected)return entryMsg('Connessione al server non disponibile.');
+ socket.emit('room:create',{name:$('name').value},result=>{
+  if(!result?.ok)return entryMsg(result?.error||'Errore.');
+  showRoom(result.room);
+ });
 };
+
 $('join').onclick=()=>{
- if(!socket.connected)return status('Connessione al server non disponibile.');
- send('room:join',{name:$('name').value,code:$('code').value});
+ if(!socket.connected)return entryMsg('Connessione al server non disponibile.');
+ socket.emit('room:join',{
+  name:$('name').value,
+  code:$('code').value
+ },result=>{
+  if(!result?.ok)return entryMsg(result?.error||'Errore.');
+  showRoom(result.room);
+ });
 };
+
 $('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(currentRoom.code);status('Codice copiato!');}
- catch(e){status('Codice: '+currentRoom.code);}
+ try{
+  await navigator.clipboard.writeText(room.code);
+  msg('Codice copiato!');
+ }catch(e){msg('Codice stanza: '+room.code);}
 };
-socket.on('room:update',room=>{
- if(currentRoom&&room.code===currentRoom.code)renderPlayers(room.players);
+
+$('check').onclick=()=>action('check');
+$('bet').onclick=()=>action('bet');
+$('call').onclick=()=>action('call');
+$('raise').onclick=()=>action('raise');
+$('fold').onclick=()=>action('fold');
+$('vegas').onclick=()=>action('vegas');
+$('bluff').onclick=()=>action('bluff');
+
+socket.on('room:update',r=>{
+ if(room&&room.code===r.code){
+  room=r;
+  render();
+ }
 });
-socket.on('connect',()=>status('Collegato al server.'));
-socket.on('connect_error',()=>status('Server non ancora pubblicato.'));
+
+socket.on('game:private',data=>{
+ privateHand=data.hand||[];
+ privateCanAct=!!data.canAct;
+ privateFolded=!!data.folded;
+ render();
+});
+
+socket.on('connect',()=>msg('Collegato al server.'));
+socket.on('disconnect',()=>msg('Connessione interrotta. Riconnessione in corso...'));
+socket.on('connect_error',()=>msg('Impossibile collegarsi al server.'));
 </script>
 </body>
 </html>
